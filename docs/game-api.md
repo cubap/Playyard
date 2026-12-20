@@ -14,6 +14,7 @@ Add an entry to `games/catalog.js`:
   name: "My Game",
   description: "A short player-facing instruction.",
   durationSeconds: 60,
+  durationOptions: [45, 60],
   framing: {
     label: "head, shoulders, and hands",
     joints: ["head", "leftShoulder", "rightShoulder", "leftHand", "rightHand"],
@@ -22,6 +23,10 @@ Add an entry to `games/catalog.js`:
   load: () => import("./my-game/game.js")
 }
 ```
+
+`durationOptions` is optional. When present, it limits the durations shown in
+setup and accepted for that game's saved options; otherwise the console offers
+its standard duration choices.
 
 `framing.joints` declares the joints the console checks before play. The hint is
 shown in the game library and setup panel; `fullBody` enables a step-closer
@@ -58,8 +63,10 @@ explicit console action that measures a stable full-body pose for 2.5 seconds.
 swaps the two hand joints in game input. The camera mirror/avatar display is
 unchanged.
 
-Call `session.addScore(points)` to report score changes. The console supplies
-the countdown, current player, and persistent per-game and overall totals. Keep
+Call `session.addScore(points)` to report score changes. A game with an early
+win/loss condition can call `session.endGame()` from `update()`; the console
+records the result using the elapsed session time. The console supplies the
+countdown, current player, and persistent per-game and overall totals. Keep
 game state inside the returned object and release any resources in `dispose`.
 Physics `deltaSeconds` is capped at 0.05 to keep movement stable after a slow
 frame; `elapsedSeconds` and `timeRemaining` follow the real session clock.
@@ -70,8 +77,9 @@ Do not access the webcam directly: the motion feed is the game's input.
 `avatarColor`. `options` contains the selected game's `difficulty`,
 `durationSeconds`, and `backgroundTheme`. These settings are passed when the
 game starts. Audio is enabled by default, but games should check
-`settings.soundEnabled` before playing sound. Current demo content has no
-audio; difficulty and theme behavior remains the responsibility of each game.
+`settings.soundEnabled` before playing sound. Let's Go Dancey generates its
+original track with Web Audio and does not load external music. Difficulty and
+theme behavior remains the responsibility of each game.
 
 ## Players and trust
 

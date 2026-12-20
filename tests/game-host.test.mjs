@@ -127,3 +127,34 @@ test("game host passes setup options and swaps hand controls for left-handed pla
   assert.equal(gameInput.motion.joints.rightHand.x, 0.2);
   assert.equal(motion.joints.leftHand.x, 0.2);
 });
+
+test("game can end a session early and the host records the elapsed time", async () => {
+  const completions = [];
+  const progress = [];
+  const host = new GameHost({
+    onComplete: result => completions.push(result),
+    onProgress: value => progress.push(value)
+  });
+  await host.load({
+    id: "early-finish",
+    name: "Early finish",
+    durationSeconds: 60,
+    async load() {
+      return {
+        createGame({ session }) {
+          return {
+            update() { session.endGame(); },
+            render() {}
+          };
+        }
+      };
+    }
+  });
+  host.start({ id: "player-1", name: "Sam" });
+  host.update(null, 2.5, { width: 960, height: 540 });
+
+  assert.equal(host.running, false);
+  assert.equal(completions.length, 1);
+  assert.equal(completions[0].durationSeconds, 2.5);
+  assert.equal(progress.at(-1).timeRemaining, 0);
+});

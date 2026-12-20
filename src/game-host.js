@@ -40,7 +40,10 @@ export class GameHost {
       player,
       settings,
       options,
-      session: { addScore: points => this.addScore(points) }
+      session: {
+        addScore: points => this.addScore(points),
+        endGame: () => this.finish()
+      }
     });
     if (typeof this.instance?.update !== "function" || typeof this.instance?.render !== "function") {
       throw new Error(`${this.definition.name} must return update() and render() from createGame().`);
@@ -73,6 +76,7 @@ export class GameHost {
       return;
     }
 
+    if (!this.running) return;
     if (Math.ceil(timeRemaining) !== Math.ceil(this.lastTimeRemaining)) {
       this.lastTimeRemaining = timeRemaining;
       this.onProgress({ score: this.score, timeRemaining });

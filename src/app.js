@@ -222,7 +222,9 @@ function updateGameDetails() {
   difficultySelect.value = options.difficulty;
   gameBackgroundSelect.value = options.backgroundTheme;
   durationSelect.replaceChildren();
-  for (const seconds of [...new Set([30, 45, 60, 90, definition.durationSeconds])].sort((a, b) => a - b)) {
+  const durationOptions = definition.durationOptions ??
+    [...new Set([30, 45, 60, 90, definition.durationSeconds])].sort((a, b) => a - b);
+  for (const seconds of durationOptions) {
     durationSelect.append(optionFor(String(seconds), `${seconds} seconds`));
   }
   durationSelect.value = String(options.durationSeconds);
@@ -255,7 +257,7 @@ function saveGameOptions() {
     difficulty: difficultySelect.value,
     durationSeconds: Number(durationSelect.value),
     backgroundTheme: gameBackgroundSelect.value
-  });
+  }, definition);
 }
 
 function applySettings() {
