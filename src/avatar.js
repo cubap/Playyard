@@ -13,7 +13,7 @@ const CONNECTIONS = [
   ["rightKnee", "rightFoot"]
 ];
 
-export function drawAvatar(context, motion, width, height) {
+export function drawAvatar(context, motion, width, height, { color = "#d1ff80" } = {}) {
   if (!motion) return;
   const pointFor = name => {
     const joint = motion.joints[name];
@@ -24,7 +24,7 @@ export function drawAvatar(context, motion, width, height) {
 
   context.lineCap = "round";
   context.lineJoin = "round";
-  context.strokeStyle = "#d1ff80";
+  context.strokeStyle = color;
   context.lineWidth = 9;
   for (const [from, to] of CONNECTIONS) {
     const start = pointFor(from);
@@ -41,7 +41,7 @@ export function drawAvatar(context, motion, width, height) {
     if (!point) continue;
     context.beginPath();
     context.arc(point.x, point.y, name.endsWith("Hand") ? 12 : 7, 0, Math.PI * 2);
-    context.fillStyle = name.endsWith("Hand") ? "#fff" : "#c6f36b";
+    context.fillStyle = name.endsWith("Hand") ? "#fff" : color;
     context.fill();
   }
 }

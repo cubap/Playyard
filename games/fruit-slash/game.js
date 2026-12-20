@@ -13,13 +13,18 @@ function toGamePoint(joint, aspectRatio) {
   return { x: joint.x * aspectRatio, y: joint.y };
 }
 
-export function createGame({ session }) {
+export function createGame({ session, options = {} }) {
   let fruits = [];
   let trails = [[], []];
   let previousHands = [null, null];
   let lastMotionTimestamp = -1;
   let spawnElapsed = 0;
   let fruitId = 0;
+  const difficulty = {
+    easy: { spawnInterval: 0.9, speedScale: 0.85 },
+    normal: { spawnInterval: 0.72, speedScale: 1 },
+    hard: { spawnInterval: 0.56, speedScale: 1.2 }
+  }[options.difficulty] ?? { spawnInterval: 0.72, speedScale: 1 };
 
   function launchFruit(aspectRatio) {
     fruits.push({
@@ -28,7 +33,7 @@ export function createGame({ session }) {
       y: 1.08,
       radius: 0.052,
       vx: (Math.random() > 0.5 ? 1 : -1) * (0.12 + Math.random() * 0.1),
-      vy: -(0.9 + Math.random() * 0.24),
+      vy: -(0.9 + Math.random() * 0.24) * difficulty.speedScale,
       color: ["#ff715b", "#ffd05a", "#a9df70", "#c77cf1"][Math.floor(Math.random() * 4)],
       slicedAt: null
     });
@@ -68,7 +73,7 @@ export function createGame({ session }) {
       const aspectRatio = width / height;
       updateHands(motion, aspectRatio, elapsedSeconds);
       spawnElapsed += dt;
-      if (spawnElapsed >= 0.72) {
+      if (spawnElapsed >= difficulty.spawnInterval) {
         launchFruit(aspectRatio);
         spawnElapsed = 0;
       }

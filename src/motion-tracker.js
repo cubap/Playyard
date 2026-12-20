@@ -43,7 +43,7 @@ export class MotionTracker {
     this.requestId = null;
   }
 
-  async start(onFrame) {
+  async start(onFrame, deviceId = "") {
     if (this.running) return;
     if (!navigator.mediaDevices?.getUserMedia) {
       throw new Error("Camera access requires a secure browser context such as localhost or HTTPS.");
@@ -53,7 +53,11 @@ export class MotionTracker {
     try {
       this.stream = await navigator.mediaDevices.getUserMedia({
         audio: false,
-        video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } }
+        video: {
+          ...(deviceId ? { deviceId: { exact: deviceId } } : { facingMode: "user" }),
+          width: { ideal: 1280 },
+          height: { ideal: 720 }
+        }
       });
       this.video.srcObject = this.stream;
       await this.video.play();
@@ -78,6 +82,30 @@ export class MotionTracker {
       this.detectFrame();
     } catch (error) {
       this.stop();
+      throw error;
+    }
+  }
+
+  async changeCamera(deviceId) {
+    if (!this.running) throw new Error("Start the camera before switching devices.");
+    const nextStream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: {
+        ...(deviceId ? { deviceId: { exact: deviceId } } : { facingMode: "user" }),
+        width: { ideal: 1280 },
+        height: { ideal: 720 }
+      }
+    });
+    const previousStream = this.stream;
+    try {
+      this.video.srcObject = nextStream;
+      await this.video.play();
+      this.stream = nextStream;
+      previousStream?.getTracks().forEach(track => track.stop());
+      this.lastVideoTime = -1;
+    } catch (error) {
+      nextStream.getTracks().forEach(track => track.stop());
+      this.video.srcObject = previousStream;
       throw error;
     }
   }

@@ -28,7 +28,7 @@ export class GameHost {
     this.module = gameModule;
   }
 
-  start(player) {
+  start(player, { settings = {}, options = {} } = {}) {
     if (!this.definition || !this.module) throw new Error("Load a game before starting a session.");
     this.instance?.dispose?.();
     this.player = player;
@@ -38,6 +38,8 @@ export class GameHost {
     this.renderFailed = false;
     this.instance = this.module.createGame({
       player,
+      settings,
+      options,
       session: { addScore: points => this.addScore(points) }
     });
     if (typeof this.instance?.update !== "function" || typeof this.instance?.render !== "function") {
@@ -59,7 +61,7 @@ export class GameHost {
 
     try {
       this.instance.update({
-        motion,
+        motion: this.mapHandedness(motion),
         deltaSeconds: Math.min(frameDeltaSeconds, 0.05),
         elapsedSeconds: this.elapsedSeconds,
         timeRemaining,
@@ -76,6 +78,13 @@ export class GameHost {
       this.onProgress({ score: this.score, timeRemaining });
     }
     if (timeRemaining === 0) this.finish();
+  }
+
+  mapHandedness(motion) {
+    if (!motion || this.player?.handedness !== "left") return motion;
+    const joints = { ...motion.joints };
+    [joints.leftHand, joints.rightHand] = [joints.rightHand, joints.leftHand];
+    return { ...motion, joints };
   }
 
   render(context, viewport) {

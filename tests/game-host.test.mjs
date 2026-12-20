@@ -87,3 +87,43 @@ test("game host reports a render failure once and disposes the game on unload", 
   assert.deepEqual(errors, ["render failed"]);
   assert.equal(disposals, 1);
 });
+
+test("game host passes setup options and swaps hand controls for left-handed players", async () => {
+  let gameInput;
+  const host = new GameHost();
+  await host.load({
+    id: "setup-aware",
+    name: "Setup aware",
+    durationSeconds: 30,
+    async load() {
+      return {
+        createGame(input) {
+          gameInput = input;
+          return {
+            update({ motion }) { gameInput.motion = motion; },
+            render() {}
+          };
+        }
+      };
+    }
+  });
+  const player = { id: "player-1", handedness: "left", calibration: { joints: {} } };
+  const settings = { soundEnabled: false };
+  const options = { difficulty: "hard", durationSeconds: 30 };
+  host.start(player, { settings, options });
+  const motion = {
+    timestamp: 1,
+    joints: {
+      leftHand: { x: 0.2, y: 0.3 },
+      rightHand: { x: 0.8, y: 0.3 }
+    }
+  };
+  host.update(motion, 0.01, { width: 960, height: 540 });
+
+  assert.equal(gameInput.player, player);
+  assert.equal(gameInput.settings, settings);
+  assert.equal(gameInput.options, options);
+  assert.equal(gameInput.motion.joints.leftHand.x, 0.8);
+  assert.equal(gameInput.motion.joints.rightHand.x, 0.2);
+  assert.equal(motion.joints.leftHand.x, 0.2);
+});

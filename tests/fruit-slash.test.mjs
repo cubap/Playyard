@@ -39,3 +39,26 @@ test("Fruit Slash awards points when a wrist path crosses a fruit", () => {
     Math.random = originalRandom;
   }
 });
+
+test("Fruit Slash difficulty changes the fruit spawn pace", () => {
+  const countFruits = difficulty => {
+    let ellipses = 0;
+    const game = createGame({ session: { addScore() {} }, options: { difficulty } });
+    for (let frame = 0; frame < 15; frame++) {
+      game.update({
+        motion: null,
+        deltaSeconds: 0.05,
+        elapsedSeconds: frame * 0.05,
+        width: 960,
+        height: 540
+      });
+    }
+    game.render({
+      save() {}, translate() {}, rotate() {}, beginPath() {}, fill() {}, restore() {},
+      ellipse() { ellipses += 1; }
+    }, { width: 960, height: 540 });
+    return ellipses;
+  };
+
+  assert.ok(countFruits("hard") > countFruits("easy"));
+});

@@ -3,6 +3,17 @@ const STORAGE_KEY = "playyard.players.v1";
 function copyPlayer(player) {
   return {
     ...player,
+    calibration: player.calibration
+      ? {
+          ...player.calibration,
+          joints: Object.fromEntries(
+            Object.entries(player.calibration.joints ?? {}).map(([name, point]) => [
+              name,
+              { ...point }
+            ])
+          )
+        }
+      : null,
     stats: {
       ...player.stats,
       byGame: Object.fromEntries(
@@ -44,6 +55,8 @@ export class PlayerStore {
     const player = {
       id: crypto.randomUUID(),
       name: trimmedName,
+      calibration: null,
+      handedness: "right",
       stats: { gamesPlayed: 0, totalScore: 0, bestScore: 0, byGame: {} }
     };
     this.data.players.push(player);
@@ -73,12 +86,38 @@ export class PlayerStore {
     return copyPlayer(player);
   }
 
+  setCalibration(playerId, calibration) {
+    const player = this.data.players.find(item => item.id === playerId);
+    if (!player) throw new Error("Select a player before saving calibration.");
+    if (!calibration || typeof calibration !== "object") {
+      throw new Error("A valid neutral-pose calibration is required.");
+    }
+    player.calibration = calibration;
+    this.save();
+    return copyPlayer(player);
+  }
+
+  setHandedness(playerId, handedness) {
+    if (handedness !== "left" && handedness !== "right") {
+      throw new Error("Handedness must be left or right.");
+    }
+    const player = this.data.players.find(item => item.id === playerId);
+    if (!player) throw new Error("Select a player before changing handedness.");
+    player.handedness = handedness;
+    this.save();
+    return copyPlayer(player);
+  }
+
   read() {
     const stored = this.storage.getItem(STORAGE_KEY);
     if (stored) {
       const data = JSON.parse(stored);
       if (Array.isArray(data.players) && data.players.length > 0 &&
           data.players.some(player => player.id === data.activePlayerId)) {
+        for (const player of data.players) {
+          player.calibration ??= null;
+          if (player.handedness !== "left") player.handedness = "right";
+        }
         return data;
       }
     }
@@ -86,6 +125,8 @@ export class PlayerStore {
     const guest = {
       id: "guest",
       name: "Guest",
+      calibration: null,
+      handedness: "right",
       stats: { gamesPlayed: 0, totalScore: 0, bestScore: 0, byGame: {} }
     };
     const data = { activePlayerId: guest.id, players: [guest] };
