@@ -1,5 +1,4 @@
 # Playyard
-
 Browser-based webcam motion gaming prototype. The console owns camera access,
 pose tracking, player profiles, and session statistics; games are loaded on
 demand and receive normalized movement instead of camera or tracker details.
@@ -33,3 +32,9 @@ doesn't initialize the camera or depend on MediaPipe. See
 [`docs/game-api.md`](docs/game-api.md) for the interface and trust model.
 
 Run the focused module tests with `node --test tests/*.test.mjs`.
+
+## License
+
+Copyright (c) 2026 cubap. All rights reserved. See [LICENSE](LICENSE).
+
+Third-party components loaded from CDNs (e.g., Google MediaPipe, Apache License 2.0) remain under their own licenses; see the Third-Party Notices in [LICENSE](LICENSE).
