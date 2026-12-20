@@ -1,0 +1,21 @@
+Playyard
+
+Copyright (c) 2026 cubap
+All rights reserved.
+
+The original code and content of this project are proprietary. No part of this
+project may be reproduced, distributed, or used in any form or by any means
+without the prior written permission of the copyright holder.
+
+Third-Party Notices
+-------------------
+
+The all-rights-reserved statement above applies to this project's original
+work only. Third-party libraries, models, and other assets loaded from content
+delivery networks (CDNs) or other external sources are not covered by it; they
+remain governed by their own licenses and copyright notices.
+
+This project uses Google MediaPipe (Tasks Vision and Pose Landmarker), loaded
+from the jsDelivr CDN and Google Cloud Storage. MediaPipe is Copyright Google
+LLC and is licensed under the Apache License 2.0:
+https://www.apache.org/licenses/LICENSE-2.0
