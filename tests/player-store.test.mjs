@@ -39,3 +39,15 @@ test("player store rejects invalid results without persisting them", () => {
   }), /Score must be a non-negative number/);
   assert.equal(store.getActivePlayer().stats.gamesPlayed, 0);
 });
+
+test("player calibration and handedness persist independently per profile", () => {
+  const storage = new MemoryStorage();
+  const store = new PlayerStore(storage);
+  const player = store.createPlayer("Sam");
+  store.setCalibration(player.id, { joints: { head: { x: 0.5, y: 0.2 } } });
+  store.setHandedness(player.id, "left");
+
+  const reloaded = new PlayerStore(storage).getActivePlayer();
+  assert.equal(reloaded.handedness, "left");
+  assert.deepEqual(reloaded.calibration.joints.head, { x: 0.5, y: 0.2 });
+});
