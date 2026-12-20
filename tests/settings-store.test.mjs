@@ -33,3 +33,17 @@ test("settings reject invalid per-game options", () => {
   assert.throws(() => store.setGameOptions("demo", { durationSeconds: 0 }), /positive number/);
   assert.throws(() => store.setGameOptions("demo", { difficulty: "extreme" }), /supported game difficulty/);
 });
+
+test("games can restrict selectable and persisted round durations", () => {
+  const store = new SettingsStore(new MemoryStorage());
+  const definition = { durationSeconds: 60, durationOptions: [45, 60] };
+
+  store.setGameOptions("whack-a-mole", { durationSeconds: 45 }, definition);
+  assert.equal(store.getGameOptions("whack-a-mole", definition).durationSeconds, 45);
+  assert.throws(
+    () => store.setGameOptions("whack-a-mole", { durationSeconds: 90 }, definition),
+    /supported game duration/
+  );
+  store.setGameOptions("whack-a-mole", { durationSeconds: 90 });
+  assert.equal(store.getGameOptions("whack-a-mole", definition).durationSeconds, 60);
+});

@@ -14,6 +14,7 @@ Add an entry to `games/catalog.js`:
   name: "My Game",
   description: "A short player-facing instruction.",
   durationSeconds: 60,
+  durationOptions: [45, 60],
   framing: {
     label: "head, shoulders, and hands",
     joints: ["head", "leftShoulder", "rightShoulder", "leftHand", "rightHand"],
@@ -22,6 +23,10 @@ Add an entry to `games/catalog.js`:
   load: () => import("./my-game/game.js")
 }
 ```
+
+`durationOptions` is optional. When present, it limits the durations shown in
+setup and accepted for that game's saved options; otherwise the console offers
+its standard duration choices.
 
 `framing.joints` declares the joints the console checks before play. The hint is
 shown in the game library and setup panel; `fullBody` enables a step-closer
