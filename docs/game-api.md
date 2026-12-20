@@ -63,8 +63,10 @@ explicit console action that measures a stable full-body pose for 2.5 seconds.
 swaps the two hand joints in game input. The camera mirror/avatar display is
 unchanged.
 
-Call `session.addScore(points)` to report score changes. The console supplies
-the countdown, current player, and persistent per-game and overall totals. Keep
+Call `session.addScore(points)` to report score changes. A game with an early
+win/loss condition can call `session.endGame()` from `update()`; the console
+records the result using the elapsed session time. The console supplies the
+countdown, current player, and persistent per-game and overall totals. Keep
 game state inside the returned object and release any resources in `dispose`.
 Physics `deltaSeconds` is capped at 0.05 to keep movement stable after a slow
 frame; `elapsedSeconds` and `timeRemaining` follow the real session clock.
