@@ -33,5 +33,27 @@ export const games = [
       minHeight: 0.16
     },
     load: () => import("./whack-a-mole/game.js")
+  },
+  {
+    id: "jump",
+    name: "Jump!",
+    description: "Crouch and release to leap, then reach for goodies while you dodge the bombs.",
+    durationSeconds: 60,
+    durationOptions: [60],
+    framing: {
+      label: "your full body, head to feet",
+      joints: [
+        "head",
+        "leftShoulder", "rightShoulder",
+        "leftElbow", "rightElbow",
+        "leftHand", "rightHand",
+        "leftHip", "rightHip",
+        "leftKnee", "rightKnee",
+        "leftFoot", "rightFoot"
+      ],
+      fullBody: true,
+      minHeight: 0.24
+    },
+    load: () => import("./jump/game.js")
   }
 ];
