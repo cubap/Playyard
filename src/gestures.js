@@ -7,6 +7,65 @@ function midpointY(joints) {
   return (hips[0].y + hips[1].y) / 2;
 }
 
+function midpointX(joints) {
+  const hips = HIP_JOINTS.map(name => joints?.[name]);
+  if (hips.some(hip => !hip || hip.confidence < MIN_CONFIDENCE)) return null;
+  if (hips.some(hip => !Number.isFinite(hip.x))) return null;
+  return (hips[0].x + hips[1].x) / 2;
+}
+
+export class LaneLeanDetector {
+  constructor({
+    threshold = 0.075,
+    releaseThreshold = 0.04,
+    cooldownMs = 450
+  } = {}) {
+    this.threshold = threshold;
+    this.releaseThreshold = releaseThreshold;
+    this.cooldownMs = cooldownMs;
+    this.reset();
+  }
+
+  update(motion, calibration) {
+    const timestamp = motion?.timestamp;
+    const hipX = midpointX(motion?.joints);
+    const baselineHipX = midpointX(calibration?.joints);
+    if (!Number.isFinite(timestamp) || hipX === null || baselineHipX === null) {
+      this.reset();
+      return { direction: 0, switched: false, lean: 0 };
+    }
+    if (this.lastTimestamp === timestamp) {
+      return { direction: 0, switched: false, lean: this.lastResult.lean };
+    }
+    if (this.lastTimestamp !== null &&
+        (timestamp < this.lastTimestamp || timestamp - this.lastTimestamp > 500)) {
+      this.reset();
+    }
+
+    const lean = hipX - baselineHipX;
+    const direction = Math.abs(lean) >= this.threshold ? Math.sign(lean) : 0;
+    if (Math.abs(lean) <= this.releaseThreshold) this.armed = true;
+
+    const switched = this.armed && direction !== 0 &&
+      (this.lastSwitchAt === null || timestamp - this.lastSwitchAt >= this.cooldownMs);
+    if (switched) {
+      this.armed = false;
+      this.lastSwitchAt = timestamp;
+    }
+
+    this.lastTimestamp = timestamp;
+    this.lastResult = { direction: switched ? direction : 0, switched, lean };
+    return { ...this.lastResult };
+  }
+
+  reset() {
+    this.armed = true;
+    this.lastTimestamp = null;
+    this.lastSwitchAt = null;
+    this.lastResult = { direction: 0, switched: false, lean: 0 };
+  }
+}
+
 export class CrouchJumpDetector {
   constructor({
     crouchDepth = 0.055,

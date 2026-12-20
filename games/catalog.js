@@ -55,5 +55,27 @@ export const games = [
       minHeight: 0.24
     },
     load: () => import("./jump/game.js")
+  },
+  {
+    id: "ring-run",
+    name: "Ring Run",
+    description: "Lean between tracks, jump or duck past obstacles, and collect rings.",
+    durationSeconds: 75,
+    durationOptions: [60, 75, 90],
+    framing: {
+      label: "your full body, head to feet",
+      joints: [
+        "head",
+        "leftShoulder", "rightShoulder",
+        "leftElbow", "rightElbow",
+        "leftHand", "rightHand",
+        "leftHip", "rightHip",
+        "leftKnee", "rightKnee",
+        "leftFoot", "rightFoot"
+      ],
+      fullBody: true,
+      minHeight: 0.24
+    },
+    load: () => import("./ring-run/game.js")
   }
 ];
