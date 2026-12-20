@@ -42,9 +42,11 @@ export class SettingsStore {
 
   getGameOptions(gameId, definition) {
     const options = this.settings.gameOptions[gameId] ?? {};
+    const durationOptions = definition.durationOptions;
     return {
       difficulty: DIFFICULTIES.includes(options.difficulty) ? options.difficulty : "normal",
-      durationSeconds: Number.isFinite(options.durationSeconds) && options.durationSeconds > 0
+      durationSeconds: Number.isFinite(options.durationSeconds) && options.durationSeconds > 0 &&
+        (!Array.isArray(durationOptions) || durationOptions.includes(options.durationSeconds))
         ? options.durationSeconds
         : definition.durationSeconds,
       backgroundTheme: isTheme(options.backgroundTheme)
@@ -53,7 +55,7 @@ export class SettingsStore {
     };
   }
 
-  setGameOptions(gameId, patch) {
+  setGameOptions(gameId, patch, definition = null) {
     const current = this.settings.gameOptions[gameId] ?? {};
     const next = { ...current, ...patch };
     if (next.difficulty && !DIFFICULTIES.includes(next.difficulty)) {
@@ -62,6 +64,10 @@ export class SettingsStore {
     if (next.durationSeconds !== undefined &&
         (!Number.isFinite(next.durationSeconds) || next.durationSeconds <= 0)) {
       throw new Error("Game duration must be a positive number.");
+    }
+    if (next.durationSeconds !== undefined && Array.isArray(definition?.durationOptions) &&
+        !definition.durationOptions.includes(next.durationSeconds)) {
+      throw new Error("Choose a supported game duration.");
     }
     if (next.backgroundTheme && !isTheme(next.backgroundTheme)) {
       throw new Error("Choose a supported background theme.");
