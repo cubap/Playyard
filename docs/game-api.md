@@ -77,8 +77,9 @@ Do not access the webcam directly: the motion feed is the game's input.
 `avatarColor`. `options` contains the selected game's `difficulty`,
 `durationSeconds`, and `backgroundTheme`. These settings are passed when the
 game starts. Audio is enabled by default, but games should check
-`settings.soundEnabled` before playing sound. Current demo content has no
-audio; difficulty and theme behavior remains the responsibility of each game.
+`settings.soundEnabled` before playing sound. Let's Go Dancey generates its
+original track with Web Audio and does not load external music. Difficulty and
+theme behavior remains the responsibility of each game.
 
 ## Players and trust
 

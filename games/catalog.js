@@ -77,5 +77,27 @@ export const games = [
       minHeight: 0.24
     },
     load: () => import("./ring-run/game.js")
+  },
+  {
+    id: "lets-go-dancey",
+    name: "Let's Go Dancey",
+    description: "Match the dance poses as they reach the beat line and build a combo.",
+    durationSeconds: 75,
+    durationOptions: [75],
+    framing: {
+      label: "your full body, head to feet",
+      joints: [
+        "head",
+        "leftShoulder", "rightShoulder",
+        "leftElbow", "rightElbow",
+        "leftHand", "rightHand",
+        "leftHip", "rightHip",
+        "leftKnee", "rightKnee",
+        "leftFoot", "rightFoot"
+      ],
+      fullBody: true,
+      minHeight: 0.24
+    },
+    load: () => import("./lets-go-dancey/game.js")
   }
 ];
