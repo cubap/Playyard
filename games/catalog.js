@@ -99,5 +99,23 @@ export const games = [
       minHeight: 0.24
     },
     load: () => import("./lets-go-dancey/game.js")
+  },
+  {
+    id: "its-raining-cats",
+    name: "It's Raining Cats",
+    description: "Swing upward beneath falling cats to launch them safely into the sky.",
+    durationSeconds: 60,
+    durationOptions: [45, 60, 90],
+    framing: {
+      label: "shoulders, elbows, and hands",
+      joints: [
+        "leftShoulder", "rightShoulder",
+        "leftElbow", "rightElbow",
+        "leftHand", "rightHand"
+      ],
+      fullBody: false,
+      minHeight: 0.16
+    },
+    load: () => import("./its-raining-cats/game.js")
   }
 ];
