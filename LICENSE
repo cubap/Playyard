@@ -19,3 +19,10 @@ This project uses Google MediaPipe (Tasks Vision and Pose Landmarker), loaded
 from the jsDelivr CDN and Google Cloud Storage. MediaPipe is Copyright Google
 LLC and is licensed under the Apache License 2.0:
 https://www.apache.org/licenses/LICENSE-2.0
+
+The "It's Raining Cats" game bundles artwork and background images from the
+"It's Raining Cats" web game (https://its-raining-cats.netlify.app/), including
+the articulated cat illustration module (catArt.js) and the photo backdrops in
+games/its-raining-cats/assets/. That artwork is used with the permission of its
+author and remains the property of that author; it is included here solely to
+power this game and is not covered by the all-rights-reserved statement above.
