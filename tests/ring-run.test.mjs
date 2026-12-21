@@ -251,3 +251,44 @@ test("ring collection sound follows the console sound preference", () => {
     assert.ok(getStartedOscillators() > 0);
   }));
 });
+
+test("ring chains render without negative ellipse radii", () => {
+  withRandomSequence([0.7, 0.1], () => {
+    const { game } = createTestGame();
+    game.update({
+      motion: motion(1000),
+      deltaSeconds: 0.05,
+      elapsedSeconds: 1
+    });
+
+    const gradient = { addColorStop() {} };
+    const context = new Proxy({
+      createLinearGradient() { return gradient; },
+      createRadialGradient() { return gradient; },
+      ellipse(_x, _y, radiusX, radiusY) {
+        if (radiusX < 0 || radiusY < 0) {
+          throw new RangeError(
+            "Failed to execute 'ellipse' on 'CanvasRenderingContext2D': a radius is negative."
+          );
+        }
+      }
+    }, {
+      get(target, property) {
+        if (property in target) return target[property];
+        return () => {};
+      },
+      set(target, property, value) {
+        target[property] = value;
+        return true;
+      }
+    });
+
+    assert.doesNotThrow(() => game.render(context, {
+      width: 960,
+      height: 540,
+      elapsedSeconds: 1,
+      timeRemaining: 74
+    }));
+    game.dispose();
+  });
+});

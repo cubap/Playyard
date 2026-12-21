@@ -63,7 +63,7 @@ function trackPoint(lane, depth, width, height) {
   return {
     x: lerp(farCenter, nearCenter, perspective) * width,
     y: height * (0.25 + perspective * 0.66),
-    scale: 0.24 + perspective * 0.9
+    scale: Math.max(0.1, 0.24 + perspective * 0.9)
   };
 }
 
@@ -373,7 +373,15 @@ function drawEntities(context, entities, width, height, theme, elapsedSeconds) {
       context.shadowColor = "#ffcf57";
       context.shadowBlur = height * 0.025 * scale;
       context.beginPath();
-      context.ellipse(0, 0, height * 0.045 * scale * spin, height * 0.055 * scale, 0, 0, Math.PI * 2);
+      context.ellipse(
+        0,
+        0,
+        Math.max(0, height * 0.045 * scale * spin),
+        Math.max(0, height * 0.055 * scale),
+        0,
+        0,
+        Math.PI * 2
+      );
       context.stroke();
       context.shadowBlur = 0;
       context.fillStyle = "#fff4b5";
