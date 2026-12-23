@@ -100,3 +100,57 @@ test("the falling-cat scene is drawn as a self-contained opaque game", () => {
   assert.equal(fills[0].args[3], 540);
   assert.equal(typeof fills[0].color, "object");
 });
+
+function artContext() {
+  return new Proxy({
+    createLinearGradient() { return { addColorStop() {} }; },
+    createRadialGradient() { return { addColorStop() {} }; },
+    createPattern() { return null; },
+    measureText() { return { width: 10 }; },
+    roundRect() {},
+    drawImage() {}
+  }, {
+    get(target, property) {
+      if (property in target) return target[property];
+      return () => {};
+    },
+    set(target, property, value) {
+      target[property] = value;
+      return true;
+    }
+  });
+}
+
+test("falling cats and popped parachutes render without throwing", () => {
+  const originalRandom = Math.random;
+  Math.random = () => 0.5;
+  try {
+    let score = 0;
+    const game = createGame({
+      session: {
+        addScore: points => { score += points; },
+        endGame() {}
+      }
+    });
+    const context = artContext();
+
+    // Let a cat fall, then render it mid-tumble.
+    update(game, 0.3, 0.36);
+    for (let frame = 1; frame <= 14; frame++) {
+      update(game, 0.3 + frame * 0.05, 0.36);
+    }
+    game.render(context, { width: 960, height: 540, elapsedSeconds: 1.0 });
+
+    // Swing beneath it to pop the chute, then render the opening canopy.
+    update(game, 1.05, 0.45);
+    update(game, 1.15, 0.27);
+    assert.ok(score > 0, "the swing should pop the parachute");
+    for (let frame = 1; frame <= 10; frame++) {
+      update(game, 1.15 + frame * 0.05, 0.27);
+    }
+    game.render(context, { width: 960, height: 540, elapsedSeconds: 1.65 });
+    game.render(context, { width: 960, height: 540, elapsedSeconds: 2.4 });
+  } finally {
+    Math.random = originalRandom;
+  }
+});

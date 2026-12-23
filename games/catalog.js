@@ -103,7 +103,7 @@ export const games = [
   {
     id: "its-raining-cats",
     name: "It's Raining Cats",
-    description: "Swing upward beneath falling cats to launch them safely into the sky.",
+    description: "Swing up beneath a falling cat to pop its parachute and save it.",
     durationSeconds: 60,
     durationOptions: [45, 60, 90],
     framing: {
